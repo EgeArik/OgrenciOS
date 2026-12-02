@@ -43,6 +43,7 @@
   <ItemGroup>
     <Compile Include="Hesaplama.cs" />
     <Compile Include="Modeller\Ders.cs" />
+    <Compile Include="Modeller\DefterNotu.cs" />
     <Compile Include="Modeller\DersNotlari.cs" />
     <Compile Include="Modeller\Odev.cs" />
     <Compile Include="OdevKurallari.cs" />

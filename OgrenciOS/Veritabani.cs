@@ -266,6 +266,226 @@ namespace OgrenciOS
             return karne;
         }
 
+        // copteOlanlar true ise sadece çöp kutusundakiler gelir
+        public static List<Odev> OdevleriGetir(bool copteOlanlar)
+        {
+            List<Odev> odevler = new List<Odev>();
+            string sql = "SELECT Odevler.*, Dersler.Ad AS DersAdi FROM Odevler " +
+                         "LEFT JOIN Dersler ON Dersler.Id = Odevler.DersId " +
+                         "WHERE Odevler.Copte = @copte ORDER BY Odevler.SonTeslim";
+            using (SQLiteConnection baglanti = BaglantiAc())
+            using (SQLiteCommand komut = new SQLiteCommand(sql, baglanti))
+            {
+                komut.Parameters.AddWithValue("@copte", copteOlanlar ? 1 : 0);
+                using (SQLiteDataReader okuyucu = komut.ExecuteReader())
+                {
+                    while (okuyucu.Read())
+                    {
+                        Odev odev = new Odev();
+                        odev.Id = Convert.ToInt32(okuyucu["Id"]);
+                        odev.DersId = Convert.ToInt32(okuyucu["DersId"]);
+                        odev.DersAdi = okuyucu["DersAdi"] == DBNull.Value ? "(silinmiş ders)" : okuyucu["DersAdi"].ToString();
+                        odev.Aciklama = okuyucu["Aciklama"].ToString();
+                        odev.SonTeslim = TarihOku(okuyucu["SonTeslim"]).Value;
+                        odev.Zorluk = Convert.ToInt32(okuyucu["Zorluk"]);
+                        odev.HatirlatmaTipi = (HatirlatmaTipi)Convert.ToInt32(okuyucu["HatirlatmaTipi"]);
+                        odev.HatirlatmaSaati = TimeSpan.Parse(okuyucu["HatirlatmaSaati"].ToString(), CultureInfo.InvariantCulture);
+                        odev.HatirlatmaAraligiSaat = Convert.ToInt32(okuyucu["HatirlatmaAraligiSaat"]);
+                        odev.SonHatirlatma = TarihOku(okuyucu["SonHatirlatma"]);
+                        odev.Tamamlandi = Convert.ToInt32(okuyucu["Tamamlandi"]) == 1;
+                        odev.TamamlanmaZamani = TarihOku(okuyucu["TamamlanmaZamani"]);
+                        odev.SeriIslendi = Convert.ToInt32(okuyucu["SeriIslendi"]) == 1;
+                        odev.Copte = Convert.ToInt32(okuyucu["Copte"]) == 1;
+                        odev.CopeGidisZamani = TarihOku(okuyucu["CopeGidisZamani"]);
+                        odev.GeriAlinmaZamani = TarihOku(okuyucu["GeriAlinmaZamani"]);
+                        odevler.Add(odev);
+                    }
+                }
+            }
+            return odevler;
+        }
+
+        // SonHatirlatma şimdiki zaman olarak kaydedilir, yoksa hemen eski bir bildirim çıkabiliyor
+        public static int OdevEkle(Odev odev)
+        {
+            string sql = "INSERT INTO Odevler (DersId, Aciklama, SonTeslim, Zorluk, HatirlatmaTipi, HatirlatmaSaati, HatirlatmaAraligiSaat, " +
+                         "SonHatirlatma, Tamamlandi, SeriIslendi, Copte) VALUES (@ders, @aciklama, @teslim, @zorluk, @tip, @saat, @aralik, " +
+                         "@simdi, 0, 0, 0); SELECT last_insert_rowid();";
+            using (SQLiteConnection baglanti = BaglantiAc())
+            using (SQLiteCommand komut = new SQLiteCommand(sql, baglanti))
+            {
+                OdevParametreleri(komut, odev);
+                return Convert.ToInt32(komut.ExecuteScalar());
+            }
+        }
+
+        public static void OdevGuncelle(Odev odev)
+        {
+            string sql = "UPDATE Odevler SET DersId = @ders, Aciklama = @aciklama, SonTeslim = @teslim, Zorluk = @zorluk, " +
+                         "HatirlatmaTipi = @tip, HatirlatmaSaati = @saat, HatirlatmaAraligiSaat = @aralik, SonHatirlatma = @simdi WHERE Id = @id";
+            using (SQLiteConnection baglanti = BaglantiAc())
+            using (SQLiteCommand komut = new SQLiteCommand(sql, baglanti))
+            {
+                OdevParametreleri(komut, odev);
+                komut.Parameters.AddWithValue("@id", odev.Id);
+                komut.ExecuteNonQuery();
+            }
+        }
+
+        // ekle ve güncelle aynı parametreleri kullanıyor
+        private static void OdevParametreleri(SQLiteCommand komut, Odev odev)
+        {
+            komut.Parameters.AddWithValue("@ders", odev.DersId);
+            komut.Parameters.AddWithValue("@aciklama", odev.Aciklama);
+            komut.Parameters.AddWithValue("@teslim", TarihYaz(odev.SonTeslim));
+            komut.Parameters.AddWithValue("@zorluk", odev.Zorluk);
+            komut.Parameters.AddWithValue("@tip", (int)odev.HatirlatmaTipi);
+            komut.Parameters.AddWithValue("@saat", odev.HatirlatmaSaati.ToString(@"hh\:mm"));
+            komut.Parameters.AddWithValue("@aralik", odev.HatirlatmaAraligiSaat);
+            komut.Parameters.AddWithValue("@simdi", TarihYaz(DateTime.Now));
+        }
+
+        public static void OdevCopeGonder(int id)
+        {
+            OdevKomutu("UPDATE Odevler SET Copte = 1, CopeGidisZamani = @zaman WHERE Id = @id", id, DateTime.Now);
+        }
+
+        // dersi silinmişse geri alınamaz, false döner
+        public static bool OdevGeriAl(int id)
+        {
+            using (SQLiteConnection baglanti = BaglantiAc())
+            using (SQLiteCommand komut = new SQLiteCommand("SELECT COUNT(*) FROM Odevler JOIN Dersler ON Dersler.Id = Odevler.DersId WHERE Odevler.Id = @id", baglanti))
+            {
+                komut.Parameters.AddWithValue("@id", id);
+                if (Convert.ToInt32(komut.ExecuteScalar()) == 0)
+                {
+                    return false;
+                }
+            }
+            OdevKomutu("UPDATE Odevler SET Copte = 0, CopeGidisZamani = NULL, GeriAlinmaZamani = @zaman WHERE Id = @id", id, DateTime.Now);
+            return true;
+        }
+
+        public static void OdevKaliciSil(int id)
+        {
+            OdevKomutu("DELETE FROM Odevler WHERE Id = @id", id, DateTime.Now);
+        }
+
+        public static void CopuBosalt()
+        {
+            using (SQLiteConnection baglanti = BaglantiAc())
+            using (SQLiteCommand komut = new SQLiteCommand("DELETE FROM Odevler WHERE Copte = 1", baglanti))
+            {
+                komut.ExecuteNonQuery();
+            }
+        }
+
+        public static void OdevTamamla(int id, DateTime zaman)
+        {
+            OdevKomutu("UPDATE Odevler SET Tamamlandi = 1, TamamlanmaZamani = @zaman WHERE Id = @id", id, zaman);
+        }
+
+        public static void SeriIslendiIsaretle(int id)
+        {
+            OdevKomutu("UPDATE Odevler SET SeriIslendi = 1 WHERE Id = @id", id, DateTime.Now);
+        }
+
+        public static void SonHatirlatmaKaydet(int id, DateTime zaman)
+        {
+            OdevKomutu("UPDATE Odevler SET SonHatirlatma = @zaman WHERE Id = @id", id, zaman);
+        }
+
+        public static int CoptekiSayi()
+        {
+            using (SQLiteConnection baglanti = BaglantiAc())
+            using (SQLiteCommand komut = new SQLiteCommand("SELECT COUNT(*) FROM Odevler WHERE Copte = 1", baglanti))
+            {
+                return Convert.ToInt32(komut.ExecuteScalar());
+            }
+        }
+
+        // tek ödev üzerinde @id ve @zaman ile çalışan kısa komutlar için
+        private static void OdevKomutu(string sql, int id, DateTime zaman)
+        {
+            using (SQLiteConnection baglanti = BaglantiAc())
+            using (SQLiteCommand komut = new SQLiteCommand(sql, baglanti))
+            {
+                komut.Parameters.AddWithValue("@id", id);
+                komut.Parameters.AddWithValue("@zaman", TarihYaz(zaman));
+                komut.ExecuteNonQuery();
+            }
+        }
+
+        public static List<DefterNotu> DefterNotlariGetir(int dersId)
+        {
+            List<DefterNotu> notlar = new List<DefterNotu>();
+            using (SQLiteConnection baglanti = BaglantiAc())
+            using (SQLiteCommand komut = new SQLiteCommand("SELECT * FROM DefterNotlari WHERE DersId = @ders ORDER BY Tarih DESC", baglanti))
+            {
+                komut.Parameters.AddWithValue("@ders", dersId);
+                using (SQLiteDataReader okuyucu = komut.ExecuteReader())
+                {
+                    while (okuyucu.Read())
+                    {
+                        DefterNotu not = new DefterNotu();
+                        not.Id = Convert.ToInt32(okuyucu["Id"]);
+                        not.DersId = Convert.ToInt32(okuyucu["DersId"]);
+                        not.Baslik = okuyucu["Baslik"].ToString();
+                        not.Metin = okuyucu["Metin"].ToString();
+                        not.Tarih = TarihOku(okuyucu["Tarih"]).Value;
+                        notlar.Add(not);
+                    }
+                }
+            }
+            return notlar;
+        }
+
+        public static int DefterNotuEkle(DefterNotu not)
+        {
+            using (SQLiteConnection baglanti = BaglantiAc())
+            using (SQLiteCommand komut = new SQLiteCommand("INSERT INTO DefterNotlari (DersId, Baslik, Metin, Tarih) VALUES (@ders, @baslik, @metin, @tarih); SELECT last_insert_rowid();", baglanti))
+            {
+                komut.Parameters.AddWithValue("@ders", not.DersId);
+                komut.Parameters.AddWithValue("@baslik", not.Baslik);
+                komut.Parameters.AddWithValue("@metin", not.Metin);
+                komut.Parameters.AddWithValue("@tarih", TarihYaz(DateTime.Now));
+                return Convert.ToInt32(komut.ExecuteScalar());
+            }
+        }
+
+        public static void DefterNotuGuncelle(DefterNotu not)
+        {
+            using (SQLiteConnection baglanti = BaglantiAc())
+            using (SQLiteCommand komut = new SQLiteCommand("UPDATE DefterNotlari SET Baslik = @baslik, Metin = @metin, Tarih = @tarih WHERE Id = @id", baglanti))
+            {
+                komut.Parameters.AddWithValue("@baslik", not.Baslik);
+                komut.Parameters.AddWithValue("@metin", not.Metin);
+                komut.Parameters.AddWithValue("@tarih", TarihYaz(DateTime.Now));
+                komut.Parameters.AddWithValue("@id", not.Id);
+                komut.ExecuteNonQuery();
+            }
+        }
+
+        public static void DefterNotuSil(int id)
+        {
+            using (SQLiteConnection baglanti = BaglantiAc())
+            using (SQLiteCommand komut = new SQLiteCommand("DELETE FROM DefterNotlari WHERE Id = @id", baglanti))
+            {
+                komut.Parameters.AddWithValue("@id", id);
+                komut.ExecuteNonQuery();
+            }
+        }
+
+        // boşsa null
+        public static DateTime? TarihOku(object deger)
+        {
+            if (deger == null || deger == DBNull.Value || deger.ToString() == "")
+            {
+                return null;
+            }
+            return DateTime.ParseExact(deger.ToString(), TarihBicimi, CultureInfo.InvariantCulture);
+        }
+
         public static readonly List<string> NotTurleri = new List<string> { "Y1", "Y2", "P1", "P2" };
 
         public static string TarihYaz(DateTime tarih)
