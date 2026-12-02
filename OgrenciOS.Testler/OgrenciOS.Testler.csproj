@@ -34,6 +34,7 @@
     <Reference Include="System.Windows.Forms" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="DigerTestler.cs" />
     <Compile Include="KarneTestleri.cs" />
     <Compile Include="OdevKurallariTestleri.cs" />
     <Compile Include="VeritabaniTestleri.cs" />
