@@ -6,7 +6,6 @@ namespace OgrenciOS.Testler
     [TestClass]
     public class KarneTestleri
     {
-        // Örnek ders: Matematik, kredi 6, 1. dönem Y1=60, P1=90
         private DersNotlari Matematik()
         {
             DersNotlari d = new DersNotlari();
@@ -16,7 +15,6 @@ namespace OgrenciOS.Testler
             return d;
         }
 
-        // Örnek ders: Fizik, kredi 4, 1. dönem Y1=45, Y2=40
         private DersNotlari Fizik()
         {
             DersNotlari d = new DersNotlari();
@@ -26,7 +24,7 @@ namespace OgrenciOS.Testler
             return d;
         }
 
-        // Örnek ders: Kimya, kredi 2, hiç notu yok
+        // hiç notu yok
         private DersNotlari Kimya()
         {
             DersNotlari d = new DersNotlari();

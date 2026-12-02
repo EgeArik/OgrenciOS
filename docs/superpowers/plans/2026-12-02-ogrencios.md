@@ -16,7 +16,7 @@
 - Uygulamada tek NuGet paketi `System.Data.SQLite.Core`. Test projesine ek olarak sadece `MSTest.TestFramework` ve `MSTest.TestAdapter` eklenir.
 - Arayüz metinleri Türkçe. Sayılar `tr-TR` kültürüyle yazılır (`62,0`).
 - **Kod sade olmalı, Ege her satırı açıklayabilmeli:**
-  - Her metodun üstünde tek satırlık Türkçe `//` yorumu olur.
+  - Kod, gerçek bir öğrencinin yazdığı gibi doğal görünmeli, yapay zekâ çıktısı gibi durmamalı. Yorumlar kısa, sade, küçük harfle ve sadece gerekli yerlerde olur ("neden" açıklanır, apaçık satırlara yorum yazılmaz). Kod yorumlarında süslü ayraçlar (`// ----`) ve emoji kullanılmaz. Commit mesajları kısa, doğal Türkçe olur.
   - async/await, interface, kendi yazdığımız generic sınıflar, event aggregator, reflection, karmaşık LINQ zincirleri kullanılmaz. Basit `Where`/`OrderBy`/`Count` serbest.
   - Her form kendi işini kendi `.cs` dosyasında yapar.
 - Veritabanı dosyası `%AppData%\OgrenciOS\ogrencios.db`. Bütün SQL'ler parametrelidir (`@ad`).
@@ -513,5 +513,5 @@ OrnekVerileriEkle_GecikmisOdevVar:          OdevleriGetir(false) içinde SonTesl
 
 - [ ] **Adım 1:** Bütün testleri çalıştır → hepsi PASS. Release derlemesi uyarısız.
 - [ ] **Adım 2:** Temiz bir veritabanıyla uçtan uca elle tur: `%AppData%\OgrenciOS\ogrencios.db`'yi yedekle ve sil → programı aç → Ayarlar'dan örnek verileri doldur → bütün uygulamaları sırayla aç → rozet, seri, renkler, bahane, karne, çöp kutusu, tema, tepsi davranışı. Sonra yedeği geri koy.
-- [ ] **Adım 3:** Kod okunabilirlik taraması: her metodun üstünde Türkçe yorum var mı, Genel Kurallar'daki yasak dil özellikleri kullanılmış mı (`async`, `interface`, `=>` ile uzun LINQ zincirleri)? `grep -rn "async \|interface " OgrenciOS/*.cs OgrenciOS/**/*.cs` boş çıkmalı.
+- [ ] **Adım 3:** Kod okunabilirlik taraması: yorumlar doğal ve kısa mı, süslü ayraç/emoji yorum kalmış mı, Genel Kurallar'daki yasak dil özellikleri kullanılmış mı (`async`, `interface`, `=>` ile uzun LINQ zincirleri)? `grep -rn "async \|interface " OgrenciOS/*.cs OgrenciOS/**/*.cs` boş çıkmalı.
 - [ ] **Adım 4:** README'ye "Nasıl çalıştırılır" bölümü ve ekran görüntüleri ekle. Commit: `Son kontroller ve README`. **Push için Ege'ye sor.**

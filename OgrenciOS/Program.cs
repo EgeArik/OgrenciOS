@@ -5,7 +5,6 @@ namespace OgrenciOS
 {
     static class Program
     {
-        // Programın başladığı yer
         [STAThread]
         static void Main()
         {

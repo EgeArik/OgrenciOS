@@ -4,16 +4,15 @@ using System.Globalization;
 
 namespace OgrenciOS
 {
-    // Sınıf geçme durumu
     public enum SinifDurumu { Gecti, Sorumlu, Kaldi }
 
-    // Karne Hesaplayıcı'nın bütün formülleri (MEB lise not sistemi)
+    // karne hesapları (MEB lise sistemi)
     public static class Hesaplama
     {
-        // Ortalamaları Türkçe yazmak için (virgüllü)
+        // 62,5 gibi virgüllü yazsın diye
         private static readonly CultureInfo Turkce = new CultureInfo("tr-TR");
 
-        // Bir dönemde girilmiş notların ortalaması (boş notlar sayılmaz), hiç not yoksa null
+        // boş notlar 0 sayılmıyor, hiç not yoksa null
         public static double? DonemOrtalamasi(int?[] notlar)
         {
             int toplam = 0;
@@ -33,7 +32,7 @@ namespace OgrenciOS
             return (double)toplam / adet;
         }
 
-        // Yıl sonu puanı: iki dönem ortalamasının ortalaması (tek dönem varsa o dönem)
+        // iki dönemin ortalaması, tek dönem girildiyse o dönem
         public static double? YilSonu(DersNotlari ders)
         {
             double? d1 = DonemOrtalamasi(ders.Donem1);
@@ -53,7 +52,7 @@ namespace OgrenciOS
             return (d1.Value + d2.Value) / 2;
         }
 
-        // Bir dönemin kredili (ağırlıklı) ortalaması. Notu olmayan dersler hesaba katılmaz
+        // kredili ortalama, notu olmayan dersler hesaba girmez
         public static double? KrediliDonemOrtalamasi(List<DersNotlari> dersler, int donem)
         {
             double toplam = 0;
@@ -74,7 +73,6 @@ namespace OgrenciOS
             return toplam / krediToplami;
         }
 
-        // Yıl sonu kredili (ağırlıklı) ortalaması
         public static double? KrediliYilSonu(List<DersNotlari> dersler)
         {
             double toplam = 0;
@@ -95,7 +93,7 @@ namespace OgrenciOS
             return toplam / krediToplami;
         }
 
-        // Ortalamaya göre belge: 85 ve üstü Takdir, 70-84,99 Teşekkür (yuvarlama yok)
+        // 85 ve üstü takdir, 70-84.99 teşekkür. yuvarlama yok
         public static string BelgeDurumu(double? ortalama)
         {
             if (ortalama == null)
@@ -113,7 +111,7 @@ namespace OgrenciOS
             return "";
         }
 
-        // Dersten geçmek (yıl sonu 50) için boş notlardan ortalama kaç gerekir, boş not yoksa null
+        // yıl sonu 50 olması için boş notlardan ortalama kaç lazım
         public static double? GecmekIcinGereken(DersNotlari ders)
         {
             int toplam = 0;
@@ -136,12 +134,12 @@ namespace OgrenciOS
             {
                 return null;
             }
-            // 8 notun ortalaması 50 olmalı: 50 x 8 = 400
+            // 8 notun ortalaması 50 olmalı -> toplam 400
             return (50.0 * 8 - toplam) / bos;
         }
 
-        // Seçilen dönemde Takdir/Teşekkür için kalan bütün notlardan ortalama kaç gerekir
-        // Bütün dersler hesaba girer (notsuz ders = 4 boş not). Boş not yoksa null
+        // takdir/teşekkür için o dönem kalan notlardan ortalama kaç lazım
+        // notu hiç girilmemiş ders de sayılıyor (4 boş not gibi)
         public static double? BelgeIcinGereken(List<DersNotlari> dersler, int donem, double hedef)
         {
             int krediToplami = 0;
@@ -166,17 +164,15 @@ namespace OgrenciOS
             {
                 return null;
             }
-            // Her ders 4 notun ortalaması, kredili ortalama >= hedef olmalı
             return (hedef * 4 * krediToplami - bilinenToplam) / bosAgirligi;
         }
 
-        // Bir sayıyı 1 haneye yukarı yuvarlar (41,61 -> 41,7)
+        // 41,61 -> 41,7
         public static double YukariYuvarla(double x)
         {
             return Math.Ceiling(x * 10) / 10;
         }
 
-        // Gereken nota göre ekranda gösterilecek mesaj
         public static string GerekenMesaji(double? gereken)
         {
             if (gereken == null)
@@ -194,7 +190,7 @@ namespace OgrenciOS
             return "💀 İmkânsız.";
         }
 
-        // Yıl sonu 50'nin altında olan ders sayısı (notu olmayanlar sayılmaz)
+        // yıl sonu 50 altı olan dersler
         public static int RiskliDersSayisi(List<DersNotlari> dersler)
         {
             int sayi = 0;
@@ -209,7 +205,7 @@ namespace OgrenciOS
             return sayi;
         }
 
-        // 0 ders: geçti, 1-3 ders: sorumlu geçer, 4 ve üstü: sınıfta kalır
+        // 0 ders geçti, 1-3 sorumlu, 4+ kaldı
         public static SinifDurumu SinifDurumunuBul(int riskliSayi)
         {
             if (riskliSayi == 0)
@@ -223,7 +219,6 @@ namespace OgrenciOS
             return SinifDurumu.Kaldi;
         }
 
-        // Ortalamayı ekrana yazar: "62,0", yoksa "–"
         public static string Yaz(double? sayi)
         {
             if (sayi == null)
@@ -233,7 +228,6 @@ namespace OgrenciOS
             return sayi.Value.ToString("0.0", Turkce);
         }
 
-        // Kutuya yazılan not 0-100 arası tam sayı mı?
         public static bool NotGecerliMi(string metin, out int puan)
         {
             if (!int.TryParse(metin.Trim(), out puan))
