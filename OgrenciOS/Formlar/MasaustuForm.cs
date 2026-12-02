@@ -16,6 +16,7 @@ namespace OgrenciOS
         private MdiClient masaustuAlani;
         private List<Rectangle> ikonAlanlari = new List<Rectangle>();
         private int seciliIkon = -1;
+        private DateTime sonTiklama = DateTime.MinValue;
         private bool copDolu = false;
         private string selam = "";
         private Font ikonYazisi = new Font("Segoe UI", 9f);
@@ -51,7 +52,6 @@ namespace OgrenciOS
             }
             masaustuAlani.Paint += MasaustuAlani_Paint;
             masaustuAlani.MouseDown += MasaustuAlani_MouseDown;
-            masaustuAlani.MouseDoubleClick += MasaustuAlani_MouseDoubleClick;
             masaustuAlani.Resize += MasaustuAlani_Resize;
 
             tepsi.Icon = Icon.FromHandle(Properties.Resources.ikon_ogrencios.GetHicon());
@@ -158,18 +158,22 @@ namespace OgrenciOS
             return -1;
         }
 
+        // MdiClient çift tıklama mesajı almıyor, o yüzden iki tıklama arasındaki süreye kendimiz bakıyoruz
         private void MasaustuAlani_MouseDown(object sender, MouseEventArgs e)
         {
-            seciliIkon = IkonBul(e.Location);
-            masaustuAlani.Invalidate();
-        }
+            int ikon = IkonBul(e.Location);
+            DateTime simdi = DateTime.Now;
+            bool ciftTiklama = ikon >= 0 && ikon == seciliIkon
+                && (simdi - sonTiklama).TotalMilliseconds <= SystemInformation.DoubleClickTime;
 
-        private void MasaustuAlani_MouseDoubleClick(object sender, MouseEventArgs e)
-        {
-            int i = IkonBul(e.Location);
-            if (i >= 0)
+            seciliIkon = ikon;
+            sonTiklama = simdi;
+            masaustuAlani.Invalidate();
+
+            if (ciftTiklama)
             {
-                UygulamaAc(uygulamalar[i, 0]);
+                sonTiklama = DateTime.MinValue;
+                UygulamaAc(uygulamalar[ikon, 0]);
             }
         }
 
@@ -231,6 +235,7 @@ namespace OgrenciOS
             switch (ad)
             {
                 case "odevler": return new OdevlerForm();
+                case "karne": return new KarneForm();
                 default: return null;
             }
         }

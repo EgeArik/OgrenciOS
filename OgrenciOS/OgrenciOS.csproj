@@ -48,6 +48,12 @@
     <Compile Include="Formlar\AcilisForm.Designer.cs">
       <DependentUpon>AcilisForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="Formlar\KarneForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formlar\KarneForm.Designer.cs">
+      <DependentUpon>KarneForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Formlar\MasaustuForm.cs">
       <SubType>Form</SubType>
     </Compile>

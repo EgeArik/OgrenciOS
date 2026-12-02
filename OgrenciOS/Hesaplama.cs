@@ -10,7 +10,7 @@ namespace OgrenciOS
     public static class Hesaplama
     {
         // 62,5 gibi virgüllü yazsın diye
-        private static readonly CultureInfo Turkce = new CultureInfo("tr-TR");
+        public static readonly CultureInfo Turkce = new CultureInfo("tr-TR");
 
         // boş notlar 0 sayılmıyor, hiç not yoksa null
         public static double? DonemOrtalamasi(int?[] notlar)
