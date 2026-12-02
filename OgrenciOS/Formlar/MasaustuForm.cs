@@ -20,6 +20,8 @@ namespace OgrenciOS
         private string selam = "";
         private Font ikonYazisi = new Font("Segoe UI", 9f);
         private Font selamYazisi = new Font("Segoe UI Light", 24f);
+        private bool ilkKontrol = true;
+        private Queue<string> balonKuyrugu = new Queue<string>();
 
         // masaüstündeki uygulamalar: kısa ad, görünen ad
         private string[,] uygulamalar =
@@ -398,6 +400,110 @@ namespace OgrenciOS
                 tepsi.ShowBalloonTip(3000, "ÖğrenciOS", "Burada bekliyorum, ödev yaklaşınca haber veririm.", ToolTipIcon.Info);
                 tepsiBalonuGosterildi = true;
             }
+        }
+
+        // ilk kontrol açılıştan 3 sn sonra, sonra dakikada bir
+        private void kontrolZamanlayici_Tick(object sender, EventArgs e)
+        {
+            kontrolZamanlayici.Interval = 60000;
+            if (ilkKontrol)
+            {
+                ilkKontrol = false;
+                BugunTeslimBalonu();
+            }
+            OdevleriKontrolEt();
+        }
+
+        private void BugunTeslimBalonu()
+        {
+            DateTime simdi = DateTime.Now;
+            if (OdevKurallari.SessizSaatMi(simdi))
+            {
+                return;
+            }
+            int sayi = 0;
+            foreach (Odev odev in Veritabani.OdevleriGetir(false))
+            {
+                if (!odev.Tamamlandi && odev.SonTeslim.Date == simdi.Date && odev.SonTeslim > simdi)
+                {
+                    sayi++;
+                }
+            }
+            if (sayi > 0)
+            {
+                BalonEkle("📅 Bugün teslim: " + sayi + " ödev");
+            }
+        }
+
+        // çöp temizliği, seri ve hatırlatmalar. Ödevler formu da değişiklikten sonra çağırıyor
+        public void OdevleriKontrolEt()
+        {
+            DateTime simdi = DateTime.Now;
+            TimeSpan aksamSaati = TimeSpan.Parse(Veritabani.AyarGetir("AksamSaati", "20:00"));
+            List<Odev> odevler = Veritabani.OdevleriGetir(false);
+            List<Odev> hatirlatilacaklar = new List<Odev>();
+            string gecikenDers = null;
+
+            foreach (Odev odev in odevler)
+            {
+                if (OdevKurallari.CopeGitmeliMi(odev, simdi))
+                {
+                    Veritabani.OdevCopeGonder(odev.Id);
+                    continue;
+                }
+                // gece seri sönmesin, sabah haber verelim
+                if (!OdevKurallari.SessizSaatMi(simdi) && OdevKurallari.SeriyiBozarMi(odev, simdi))
+                {
+                    Veritabani.SeriIslendiIsaretle(odev.Id);
+                    gecikenDers = odev.DersAdi;
+                }
+                if (OdevKurallari.HatirlatmaZamaniMi(odev, simdi, aksamSaati))
+                {
+                    hatirlatilacaklar.Add(odev);
+                }
+            }
+
+            if (gecikenDers != null)
+            {
+                bool seriVardi = Veritabani.AyarGetir("Seri", "0") != "0";
+                Veritabani.AyarKaydet("Seri", "0");
+                if (seriVardi)
+                {
+                    BalonEkle("🔥 Serin söndü! (" + gecikenDers + " gecikti)");
+                }
+            }
+
+            if (hatirlatilacaklar.Count > 0)
+            {
+                BalonEkle(OdevKurallari.BalonMetni(hatirlatilacaklar, simdi));
+                foreach (Odev odev in hatirlatilacaklar)
+                {
+                    Veritabani.SonHatirlatmaKaydet(odev.Id, simdi);
+                }
+            }
+
+            GorevCubugunuYenile();
+        }
+
+        // balonlar üst üste binmesin diye sıraya koyuyoruz
+        private void BalonEkle(string metin)
+        {
+            balonKuyrugu.Enqueue(metin);
+            if (!balonZamanlayici.Enabled)
+            {
+                balonZamanlayici_Tick(null, null);
+                balonZamanlayici.Start();
+            }
+        }
+
+        private void balonZamanlayici_Tick(object sender, EventArgs e)
+        {
+            if (balonKuyrugu.Count == 0)
+            {
+                balonZamanlayici.Stop();
+                return;
+            }
+            tepsi.ShowBalloonTip(5000, "ÖğrenciOS", balonKuyrugu.Dequeue(), ToolTipIcon.Info);
         }
 
         public void Goster()

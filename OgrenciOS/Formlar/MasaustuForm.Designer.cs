@@ -44,6 +44,8 @@ namespace OgrenciOS
             this.acMenuOgesi = new System.Windows.Forms.ToolStripMenuItem();
             this.cikisMenuOgesi = new System.Windows.Forms.ToolStripMenuItem();
             this.saatZamanlayici = new System.Windows.Forms.Timer(this.components);
+            this.kontrolZamanlayici = new System.Windows.Forms.Timer(this.components);
+            this.balonZamanlayici = new System.Windows.Forms.Timer(this.components);
             this.gorevCubugu.SuspendLayout();
             this.sagPanel.SuspendLayout();
             this.tepsiMenusu.SuspendLayout();
@@ -206,6 +208,17 @@ namespace OgrenciOS
             this.saatZamanlayici.Enabled = true;
             this.saatZamanlayici.Interval = 1000;
             this.saatZamanlayici.Tick += new System.EventHandler(this.saatZamanlayici_Tick);
+            // 
+            // kontrolZamanlayici
+            // 
+            this.kontrolZamanlayici.Enabled = true;
+            this.kontrolZamanlayici.Interval = 3000;
+            this.kontrolZamanlayici.Tick += new System.EventHandler(this.kontrolZamanlayici_Tick);
+            // 
+            // balonZamanlayici
+            // 
+            this.balonZamanlayici.Interval = 6000;
+            this.balonZamanlayici.Tick += new System.EventHandler(this.balonZamanlayici_Tick);
             //
             // MasaustuForm
             //
@@ -245,6 +258,8 @@ namespace OgrenciOS
         private System.Windows.Forms.ToolStripMenuItem acMenuOgesi;
         private System.Windows.Forms.ToolStripMenuItem cikisMenuOgesi;
         private System.Windows.Forms.Timer saatZamanlayici;
+        private System.Windows.Forms.Timer kontrolZamanlayici;
+        private System.Windows.Forms.Timer balonZamanlayici;
         public System.Windows.Forms.NotifyIcon tepsi;
     }
 }
