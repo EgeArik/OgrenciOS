@@ -41,6 +41,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Bahaneler.cs" />
     <Compile Include="Formlar\AcilisForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -52,6 +53,24 @@
     </Compile>
     <Compile Include="Formlar\MasaustuForm.Designer.cs">
       <DependentUpon>MasaustuForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Formlar\BahaneForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formlar\BahaneForm.Designer.cs">
+      <DependentUpon>BahaneForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Formlar\OdevEkleForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formlar\OdevEkleForm.Designer.cs">
+      <DependentUpon>OdevEkleForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Formlar\OdevlerForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formlar\OdevlerForm.Designer.cs">
+      <DependentUpon>OdevlerForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Hesaplama.cs" />
     <Compile Include="Modeller\Ders.cs" />

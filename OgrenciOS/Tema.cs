@@ -118,6 +118,25 @@ namespace OgrenciOS
             dugme.FlatAppearance.MouseOverBackColor = VurguUzeri;
             dugme.FlatAppearance.MouseDownBackColor = VurguUzeri;
             dugme.Cursor = Cursors.Hand;
+            dugme.EnabledChanged -= Dugme_EnabledChanged;
+            dugme.EnabledChanged += Dugme_EnabledChanged;
+            Dugme_EnabledChanged(dugme, EventArgs.Empty);
+        }
+
+        // devre dışı düğme gri olsun ki basılamayacağı belli olsun
+        private static void Dugme_EnabledChanged(object sender, EventArgs e)
+        {
+            Button dugme = (Button)sender;
+            if (dugme.Enabled)
+            {
+                dugme.BackColor = Vurgu;
+                dugme.ForeColor = VurguYazi;
+            }
+            else
+            {
+                dugme.BackColor = Cizgi;
+                dugme.ForeColor = Soluk;
+            }
         }
 
         public static void TabloStili(DataGridView tablo)
@@ -131,6 +150,8 @@ namespace OgrenciOS
             tablo.DefaultCellStyle.SelectionForeColor = VurguYazi;
             tablo.ColumnHeadersDefaultCellStyle.BackColor = PencereArka;
             tablo.ColumnHeadersDefaultCellStyle.ForeColor = Yazi;
+            tablo.ColumnHeadersDefaultCellStyle.SelectionBackColor = PencereArka;
+            tablo.ColumnHeadersDefaultCellStyle.SelectionForeColor = Yazi;
             tablo.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 10f);
             tablo.EnableHeadersVisualStyles = false;
         }

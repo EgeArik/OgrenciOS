@@ -230,6 +230,7 @@ namespace OgrenciOS
         {
             switch (ad)
             {
+                case "odevler": return new OdevlerForm();
                 default: return null;
             }
         }

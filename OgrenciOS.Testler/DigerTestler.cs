@@ -7,6 +7,37 @@ namespace OgrenciOS.Testler
     public class DigerTestler
     {
         [TestMethod]
+        public void Bahaneler_EnAz20()
+        {
+            Assert.IsTrue(Bahaneler.Liste.Count >= 20);
+        }
+
+        [TestMethod]
+        public void Bahaneler_DersAdiYerlestirilir()
+        {
+            for (int i = 0; i <= 50; i++)
+            {
+                string bahane = Bahaneler.Rastgele("Fizik", new System.Random(i));
+                Assert.IsFalse(bahane.Contains("{ders}"), bahane);
+                Assert.IsTrue(bahane.Length > 10);
+            }
+        }
+
+        [TestMethod]
+        public void Bahaneler_BazilariDersAdiIcerir()
+        {
+            int sayi = 0;
+            foreach (string b in Bahaneler.Liste)
+            {
+                if (b.Contains("{ders}"))
+                {
+                    sayi++;
+                }
+            }
+            Assert.IsTrue(sayi >= 5);
+        }
+
+        [TestMethod]
         public void Tema_SiyahBeyazKontrast21()
         {
             Assert.AreEqual(21.0, Tema.KontrastOrani(Color.Black, Color.White), 0.01);
