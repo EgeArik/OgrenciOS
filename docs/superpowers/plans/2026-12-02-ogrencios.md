@@ -26,6 +26,27 @@
 - Commit'ler her görevin sonunda otomatik atılır. **`git push` yapılmaz, push'tan önce Ege'ye sorulur.**
 - Commit mesajlarının sonuna şu satır eklenir: `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`
 
+## UI/UX Kuralları
+
+Eklenen UI/UX skilllerinden (`ui-states-and-feedback`, `design-system-structure`) WinForms'a uyarlanarak alındı. Sade tutuldu, yani token katmanları ya da tema eklentileri yok.
+
+1. **Renkler tek yerde.** Formlarda `Color.FromArgb(...)` ya da `Color.Red` yazılmaz. Bütün renkler `Tema.cs`'te **görevine göre adlandırılır** (`Tema.Arka`, `Tema.Yazi`, `Tema.Vurgu`, `Tema.Tehlike`, `Tema.Basari`, `Tema.Uyari`, `Tema.Soluk`). Açık ve koyu tema için iki ayrı değer seti elle yazılır. Kontrol: `grep -rn "Color\.\(FromArgb\|[A-Z][a-z]*\b\)" OgrenciOS/Formlar` sadece `Color.Transparent` döndürmeli.
+2. **Okunabilir kontrast.** Her yazı/arka plan çifti, iki temada da WCAG AA'yı (normal yazı için en az 4.5:1) geçer. Bu, bir birim testle doğrulanır (Görev 6).
+3. **Renk tek başına bilgi taşımaz.** Ödev aciliyeti renk + "Kalan" yazısı + işaretle gösterilir (kırmızı satırda "⏰", gecikmişte üstü çizili + "gecikti", tamamlananda "✔"). Karne'de riskli ders kırmızı + "⚠" + "Kaldı" yazısı. Gri tonlamada bile durum anlaşılmalı.
+4. **Boş, filtreli boş ve hata ayrı ekranlardır.**
+   - Hiç kayıt yoksa: ne yapılacağını söyleyen bir yazı + ana eylem düğmesi ("Henüz ödev yok 🎉 · ➕ İlk ödevini ekle").
+   - Filtre yüzünden boşsa: "Bu filtrede ödev yok · Filtreyi temizle".
+   - Bu kural Ödevler, Karne, Not Defteri ve Çöp Kutusu için geçerli.
+5. **Doğru yüzey (en hafiften ağıra):** satır içi < küçük bildirim şeridi < `MessageBox`.
+   - Form doğrulaması **satır içinde** yapılır: WinForms'un hazır `ErrorProvider` bileşeni ile, ilgili kutunun yanında kırmızı ünlem ve açıklama. Doğrulama için `MessageBox` kullanılmaz.
+   - "Kaydedildi!" gibi sonuçlar için `MessageBox` kullanılmaz. Formun altındaki bir durum etiketi 3 saniye gösterir.
+   - `MessageBox` sadece geri alınamaz bir karar için kullanılır.
+6. **Geri alınabilir silme + "Geri Al".** Ödev silmek onay sormaz: ödevi Çöp Kutusu'na taşır ve formun altında 6 saniyelik bir şerit gösterir: "🗑️ Ödev Çöp Kutusu'na taşındı · [Geri Al]".
+7. **Geri alınamaz işlemler sonucu ve sayıyı söyler.** "Emin misin?" yerine örneğin *"Matematik dersi, 5 notu ve 2 ödevi kalıcı olarak silinecek. Ödevler Çöp Kutusu'na gider."* `MessageBoxDefaultButton.Button2` (varsayılan "Hayır") kullanılır. Pencereyi X ile kapatmak "Hayır" sayılır, yani sadece `DialogResult.Yes` silme yapar.
+8. **Hata metni hiçbir zaman ekrana basılmaz.** `Program.cs`'te `Application.ThreadException` ve `AppDomain.UnhandledException` yakalanır. Kullanıcıya Türkçe ve dostça bir mesaj gösterilir ("Bir şeyler ters gitti 😅 Program çalışmaya devam ediyor."). Ayrıntı `%AppData%\OgrenciOS\hata.log` dosyasına yazılır. `ex.Message` ya da yığın izi ekrana gelmez.
+9. **Animasyonlar kapatılabilir.** Windows'ta animasyonlar kapalıysa (`SystemInformation.UIEffectsEnabled == false`) kutlama konfetisi ve Kâğıt Top dışındaki süs animasyonları atlanır, son durum doğrudan gösterilir. Animasyon hiçbir zaman tek bilgi kaynağı değildir: kutlamanın yanında durum etiketinde "✔ Tamamlandı! 🔥 4'lü seri" de yazar.
+10. **Uzun süren işlemde sadece o düğme kilitlenir.** Örneğin fotoğraf yüklenirken düğme "Yükleniyor..." olur ve devre dışı kalır. Bütün formu kilitleyen bir bekleme ekranı yoktur.
+
 **Komutlar** (PowerShell, repo kökünden):
 ```powershell
 $msbuild = "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe"
@@ -309,10 +330,12 @@ DefterNotu_EkleGuncelleSil
   - `MasaustuForm`: `public void UygulamaAc(Form f)` (aynı türden açık bir pencere varsa onu öne getirir, yoksa `MdiParent = this; Show()`), `public void GorevCubugunuYenile()`, `public void DuvarKagidiniYenile()`, `public void SelamiYenile()`, `public NotifyIcon Tepsi`
   - Ayarlar anahtarları: `"KullaniciAdi"`, `"Avatar"`, `"Tema"` (`"Acik"/"Koyu"`), `"AksamSaati"` (`"20:00"`), `"DuvarKagidiRengi"`, `"Seri"`, `"EnIyiSeri"`, `"Skor_KagitTop"`, `"Skor_HizliIslem"`. Duvar kâğıdı resmi `Resimler`'de `"DuvarKagidi"` anahtarıyla saklanır.
 
+- [ ] **Adım 0 (test önce):** `OgrenciOS.Testler/DigerTestler.cs`'e `Tema_KontrastAA_IkiTemada` testini ekle. `Tema.KontrastOrani(Color yazi, Color arka)` metodu (WCAG göreli parlaklık formülü) ile her iki temada `(Yazi, Arka)`, `(Yazi, PencereArka)`, `(GorevCubuguYazi, GorevCubugu)`, `(VurguYazi, Vurgu)` çiftlerinin oranı ≥ 4.5 olmalı. Ayrıca `KontrastOrani(Color.Black, Color.White)` 21.0 olmalı (delta 0.01). Önce FAIL, `Tema.cs` yazıldıktan sonra PASS.
 - [ ] **Adım 1:** `araclar/ikon-uret.ps1`: System.Drawing ile 64×64 PNG'ler üretir: yuvarlak köşeli renkli kare, ortada beyaz "Segoe Fluent Icons" glifi. Her uygulama için bir ikon: odevler, karne, dersprogrami, pomodoro, notdefteri, oyunlar, ayarlar, supheli, cop (boş), cop_dolu, ogrencios (logo). Scripti çalıştır, PNG'leri `Properties.Resources`'a ekle. Kontrol: PNG'leri aç ve gözle bak.
 - [ ] **Adım 2:** `Program.cs`:
   - `Mutex("OgrenciOS_TekKopya")`. Program zaten çalışıyorsa sessizce çık.
   - `Veritabani.Hazirla()`.
+  - Hata yakalayıcılar (UI/UX Kuralı 8): `Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException)`, `ThreadException` ve `UnhandledException` → `hata.log` dosyasına yaz + dostça mesaj.
   - Argümanlarda `--tepsi` varsa açılış ekranını atla, masaüstünü gizli başlat.
   - Yoksa `AcilisForm`'u göster (logo, dolan ProgressBar, ~2,5 sn boyunca değişen komik yazılar: "Bahaneler yükleniyor...", "Motivasyon aranıyor...", "Ödevler sayılıyor..."), sonra `MasaustuForm`'u aç.
 - [ ] **Adım 3:** `MasaustuForm` (IsMdiContainer = true):
@@ -367,7 +390,10 @@ DefterNotu_EkleGuncelleSil
 - [ ] **Adım 3:** `OdevlerForm`:
   - Üstte filtreler: Tümü / Bekleyen / Tamamlanan / Geciken (RadioButton) + ders ComboBox'ı ("Bütün dersler").
   - `DataGridView` (salt okunur, tam satır seçimi). Sütunlar: Ders, Ödev, Son Teslim (`dd.MM.yyyy HH:mm`), Kalan, Zorluk. Satır rengi `AciliyetBul`'a göre: Yesil/Turuncu/Kirmizi açık tonlar, Gecikmis gri yazı + `Font Strikeout`, Tamamlandi soluk yeşil ve açıklama başında "✔ ".
-  - Düğmeler: ➕ Ekle, ✏️ Düzenle, 🗑️ Sil (onaylı → çöpe gönder), ✔ Tamamlandı, 🙈 Bahane Bul (sadece gecikmiş ödev seçiliyken aktif).
+  - Düğmeler: ➕ Ekle, ✏️ Düzenle, 🗑️ Sil (onaysız → çöpe gönder + alt şeritte 6 sn "Geri Al", UI/UX Kuralı 6), ✔ Tamamlandı, 🙈 Bahane Bul (sadece gecikmiş ödev seçiliyken aktif).
+  - Boş durumlar (UI/UX Kuralı 4): Hiç ödev yoksa ızgara yerine "Henüz ödev yok 🎉" + "➕ İlk ödevini ekle". Filtre yüzünden boşsa "Bu filtrede ödev yok" + "Filtreyi temizle".
+  - Aciliyet renkle birlikte "Kalan" sütunundaki yazı ve işaretle de gösterilir (UI/UX Kuralı 3).
+  - `OdevEkleForm` doğrulaması `ErrorProvider` ile satır içinde yapılır (UI/UX Kuralı 5).
   - Gecikmiş bir satıra çift tıklama da bahane penceresini açar: `MessageBox` yerine küçük bir panel ya da dialog. Bahane metni + "🎲 Başka bahane" + "Kapat".
   - **Tamamlandı:** `OdevTamamla`, `TamamlaninceYeniSeri` ile seriyi güncelle (`EnIyiSeri` = max), `SeriIslendiIsaretle`. Kutlama: formun üstünde 1,5 sn boyunca Timer ile aşağı düşen renkli 🎉/⭐ etiketleri, sonra kaldırılır. Seri arttıysa başlıkta "🔥 {n}'li seri!" gösterilir.
   - Her değişiklikten sonra listeyi yenile ve `((MasaustuForm)MdiParent).OdevleriKontrolEt()` çağır.
@@ -390,7 +416,9 @@ DefterNotu_EkleGuncelleSil
   - Kaydet: Ders yoksa `DersEkle` (ad tekrarıysa uyarı), varsa krediyi güncelle. Not kutusu doluysa `NotGecerliMi` → `NotKaydet`. Geçersizse "Not 0 ile 100 arasında bir tam sayı olmalı" uyarısı.
   - Düzenle: Seçili satırın dersi, kredisi ve seçili dönem/türdeki notu kutulara gelir, düğme "Güncelle" olur. Not kutusu boşsa o not silinir (`NotKaydet(..., null)`). Ders adı değiştiyse `DersGuncelle`.
   - Dönem ya da tür RadioButton'u değişince, düzenleme modundaysa kutuya o hücrenin notu gelir.
-  - Sil: "{Ad} ve bütün notları silinsin mi? Bu dersin ödevleri Çöp Kutusu'na gider." → `DersSil`.
+  - Sil: "{Ad} dersi ve {n} notu kalıcı olarak silinecek. Bu dersin {m} ödevi Çöp Kutusu'na gider." (varsayılan düğme Hayır) → `DersSil`.
+  - Geçersiz not ve tekrar eden ders adı `ErrorProvider` ile ilgili kutunun yanında gösterilir, `MessageBox` kullanılmaz.
+  - Hiç ders yoksa tablo yerine "Henüz ders yok · Ders adını ve kredisini yazıp 💾 Kaydet'e bas" yazısı.
   - e-Okul: `Process.Start("https://e-okul.meb.gov.tr")`.
 - [ ] **Adım 2:** `DataGridView` sütunları: Ders, Kr, D1 Y1, Y2, P1, P2, D1 Ort, D2 Y1, Y2, P1, P2, D2 Ort, Yıl Sonu, Durum. Boş notlar "–". Ortalamalar `Hesaplama.Yaz` ile. Yıl sonu < 50 olan satırda Yıl Sonu hücresi kırmızı + "⚠". Durum sütunu: notu hiç yoksa "Henüz not yok", değilse `GerekenMesaji(GecmekIcinGereken(d))`, boş notu yoksa "Geçti ✅" / "Kaldı ❌".
 - [ ] **Adım 3:** Alt özet: "1. Dönem ort. (kredili): …  {BelgeDurumu}", "2. Dönem: …", "Yıl sonu: …". Hedef ComboBox'ı (Teşekkür / Takdir) + Dönem ComboBox'ı → `GerekenMesaji(BelgeIcinGereken(...))`. Takdir hedefi için sonuç > 100 ise, teşekkür için gereken de eklenir: `"💀 İmkânsız. Teşekkür için {x} yeter."`. Sınıf durumu satırı: 🟢 GEÇTİN / 🟡 {n} derste risk var → SORUMLU GEÇERSİN / 🔴 {n} ders → SINIFTA KALIRSIN 💀. Uyarı satırı: "⚠ Takdir/teşekkür için davranış ve devamsızlık şartı da var, program bunu bilemez."
