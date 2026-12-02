@@ -92,7 +92,7 @@ OgrenciOS.Testler/              MSTest (.NET Framework 4.8), OgrenciOS'a proje r
 
 ---
 
-### Görev 1: Çözüm iskeleti, veritabanı çekirdeği, test projesi
+### Task 1 (Görev 1): Çözüm iskeleti, veritabanı çekirdeği, test projesi
 
 **Dosyalar:**
 - Oluştur: `OgrenciOS.sln`, `OgrenciOS/OgrenciOS.csproj`, `OgrenciOS/Program.cs` (şimdilik boş bir `Form` açar), `OgrenciOS/Veritabani.cs`
@@ -137,7 +137,7 @@ OgrenciOS.Testler/              MSTest (.NET Framework 4.8), OgrenciOS'a proje r
 
 ---
 
-### Görev 2: Karne hesapları (Hesaplama)
+### Task 2 (Görev 2): Karne hesapları (Hesaplama)
 
 **Dosyalar:**
 - Oluştur: `OgrenciOS/Modeller/DersNotlari.cs`, `OgrenciOS/Hesaplama.cs`
@@ -193,7 +193,7 @@ NotGecerliMi_Gecersiz:       "abc", "105", "-3", "", "85,5" → false
 
 ---
 
-### Görev 3: Dersler ve notlar için veritabanı metotları
+### Task 3 (Görev 3): Dersler ve notlar için veritabanı metotları
 
 **Dosyalar:**
 - Oluştur: `OgrenciOS/Modeller/Ders.cs` (`public class Ders { public int Id; public string Ad; public int Kredi; public override string ToString() => Ad; }`)
@@ -225,7 +225,7 @@ DersSil_NotlariDaSilinir_OdevleriCopeGider:   ödev tablosuna doğrudan SQL ile 
 
 ---
 
-### Görev 4: Ödev kuralları (OdevKurallari)
+### Task 4 (Görev 4): Ödev kuralları (OdevKurallari)
 
 **Dosyalar:**
 - Oluştur: `OgrenciOS/Modeller/Odev.cs`, `OgrenciOS/OdevKurallari.cs`
@@ -281,7 +281,7 @@ GirdiHatasi:               (null,"x") → ders mesajı; (1,"  ") → açıklama 
 
 ---
 
-### Görev 5: Ödev, çöp ve defter notu veritabanı metotları
+### Task 5 (Görev 5): Ödev, çöp ve defter notu veritabanı metotları
 
 **Dosyalar:**
 - Oluştur: `OgrenciOS/Modeller/DefterNotu.cs` (`Id, DersId, Baslik, Metin, Tarih`)
@@ -317,7 +317,7 @@ DefterNotu_EkleGuncelleSil
 
 ---
 
-### Görev 6: Tema, ikonlar, açılış ekranı, masaüstü ve tepsi
+### Task 6 (Görev 6): Tema, ikonlar, açılış ekranı, masaüstü ve tepsi
 
 **Dosyalar:**
 - Oluştur: `araclar/ikon-uret.ps1`, `OgrenciOS/Resources/ikon_*.png`, `OgrenciOS/Tema.cs`, `OgrenciOS/Formlar/AcilisForm.*`, `OgrenciOS/Formlar/MasaustuForm.*`
@@ -350,7 +350,7 @@ DefterNotu_EkleGuncelleSil
 
 ---
 
-### Görev 7: Hatırlatma motoru (masaüstünde)
+### Task 7 (Görev 7): Hatırlatma motoru (masaüstünde)
 
 **Dosyalar:**
 - Değiştir: `OgrenciOS/Formlar/MasaustuForm.cs`
@@ -373,7 +373,7 @@ DefterNotu_EkleGuncelleSil
 
 ---
 
-### Görev 8: Ödevler uygulaması (merkez)
+### Task 8 (Görev 8): Ödevler uygulaması (merkez)
 
 **Dosyalar:**
 - Oluştur: `OgrenciOS/Bahaneler.cs`, `OgrenciOS/Formlar/OdevlerForm.*`, `OgrenciOS/Formlar/OdevEkleForm.*`
@@ -404,7 +404,7 @@ DefterNotu_EkleGuncelleSil
 
 ---
 
-### Görev 9: Karne Hesaplayıcı
+### Task 9 (Görev 9): Karne Hesaplayıcı
 
 **Dosyalar:**
 - Oluştur: `OgrenciOS/Formlar/KarneForm.*`
@@ -427,7 +427,7 @@ DefterNotu_EkleGuncelleSil
 
 ---
 
-### Görev 10: Ders Programı ve Not Defteri
+### Task 10 (Görev 10): Ders Programı ve Not Defteri
 
 **Dosyalar:**
 - Oluştur: `OgrenciOS/Formlar/DersProgramiForm.*`, `OgrenciOS/Formlar/NotDefteriForm.*`
@@ -439,7 +439,7 @@ DefterNotu_EkleGuncelleSil
 
 ---
 
-### Görev 11: Ayarlar ve açılışta başlatma
+### Task 11 (Görev 11): Ayarlar ve açılışta başlatma
 
 **Dosyalar:**
 - Oluştur: `OgrenciOS/BaslangicKaydi.cs`, `OgrenciOS/Formlar/AyarlarForm.*`
@@ -471,7 +471,7 @@ OrnekVerileriEkle_GecikmisOdevVar:          OdevleriGetir(false) içinde SonTesl
 
 ---
 
-### Görev 12: Pomodoro ve Oyunlar
+### Task 12 (Görev 12): Pomodoro ve Oyunlar
 
 **Dosyalar:**
 - Oluştur: `OgrenciOS/Formlar/PomodoroForm.*`, `OyunlarForm.*`, `KagitTopForm.*`, `HizliIslemForm.*`
@@ -496,7 +496,7 @@ OrnekVerileriEkle_GecikmisOdevVar:          OdevleriGetir(false) içinde SonTesl
 
 ---
 
-### Görev 13: Çöp Kutusu ve şüpheli.exe iskeleti
+### Task 13 (Görev 13): Çöp Kutusu ve şüpheli.exe iskeleti
 
 **Dosyalar:**
 - Oluştur: `OgrenciOS/Formlar/CopKutusuForm.*`, `OgrenciOS/Formlar/SupheliForm.*`
@@ -509,7 +509,7 @@ OrnekVerileriEkle_GecikmisOdevVar:          OdevleriGetir(false) içinde SonTesl
 
 ---
 
-### Görev 14: Son kontrol
+### Task 14 (Görev 14): Son kontrol
 
 - [ ] **Adım 1:** Bütün testleri çalıştır → hepsi PASS. Release derlemesi uyarısız.
 - [ ] **Adım 2:** Temiz bir veritabanıyla uçtan uca elle tur: `%AppData%\OgrenciOS\ogrencios.db`'yi yedekle ve sil → programı aç → Ayarlar'dan örnek verileri doldur → bütün uygulamaları sırayla aç → rozet, seri, renkler, bahane, karne, çöp kutusu, tema, tepsi davranışı. Sonra yedeği geri koy.
